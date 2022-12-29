@@ -1,0 +1,64 @@
+require "date"
+require "faraday"
+require "json"
+
+DATABASE_ID = '3f29885b390e40c4a3832557f09bfc10'
+
+NOTION_TASK_PROPERTIES = {
+  event: 'G Event Id',
+  task: 'G Task Id'
+}
+
+DEFAULT_HEADERS = {
+  Authorization: "Bearer #{ENV['NOTION_TOKEN']}",
+  'Content-Type': 'application/json',
+  'Notion-Version': '2021-08-16'
+}.freeze
+
+class NotionService
+  def fetch_tasks(date=DateTime.now)
+    execute "databases/#{DATABASE_ID}/query", create_filter(date)
+  end
+
+  def update_task(id, property, value='')
+    execute "pages/#{id}", create_property_values(property, value)
+  end
+
+  private
+
+  def create_filter(date)
+    date_filter = {
+      property: 'Due Date',
+      date: { equals: date.strftime('%F') }
+    }
+    completed_filter = {
+      property: 'Completed?',
+      checkbox: { does_not_equal: true }
+    }
+    JSON.generate({
+      filter: {
+        'and': [ date_filter, completed_filter ]
+      }
+    })
+  end
+  
+  def create_property_values(property, value)
+    data = {}
+    data[property] = {
+      rich_text: [
+        { type: 'text', text: { content: value } }
+      ]
+    }
+    JSON.generate({ properties: data })
+  end
+
+  def execute(path, payload)
+    response = Faraday.post(
+      "https://api.notion.com/v1/#{path}",
+      payload,
+      DEFAULT_HEADERS
+    )
+    data = JSON.parse(response.body)
+    data['results']
+  end
+end
