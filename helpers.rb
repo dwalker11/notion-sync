@@ -1,4 +1,3 @@
-require "./models/event"
 require "./models/task"
 require "./services/event_service"
 require "./services/notion_service"
@@ -16,18 +15,20 @@ def process_events(items)
   google_tasks    = TaskService.new
 
   items.each do |item|
-    event = Event.new(item)
+    task = Task.new(item)
 
-    if event.has_task?
-      google_tasks.delete event.task_id
-      notion.update_event event.id, :task
+    task.set_end_date
+
+    if task.has_task?
+      google_tasks.delete task
+      notion.update_event task, :task
     end
 
-    if event.has_event?
-      google_calendar.update event
+    if task.has_event?
+      google_calendar.update task
     else
-      id = google_calendar.create event
-      notion.update_event event.id, :event, id
+      id = google_calendar.create task
+      notion.update_event task, :event, id
     end
   end
 end
@@ -46,15 +47,15 @@ def process_tasks(items)
     task = Task.new(item)
 
     if task.has_event?
-      google_calendar.delete task.event_id
-      notion.update_task task.id, :event
+      google_calendar.delete task
+      notion.update_task task, :event
     end
 
     if task.has_task?
       google_tasks.update task
     else
       id = google_tasks.create task
-      notion.update_task task.id, :task, id
+      notion.update_task task, :task, id
     end
   end
 end

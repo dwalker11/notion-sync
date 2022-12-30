@@ -1,12 +1,13 @@
 require "date"
 require "google/apis/tasks_v1"
+require "google/apis/calendar_v3"
 require_relative "./notion_helpers"
 
 
 class Task
   include NotionHelpers
 
-  attr_reader :id, :due, :event_id, :task_id
+  attr_reader :id, :due, :start, :end, :event_id, :task_id
 
   def initialize(data)
     @id       = extract_id(data)
@@ -14,8 +15,26 @@ class Task
     @event_id = extract_g_event_id(data)
     @task_id  = extract_g_task_id(data)
 
-    date = extract_date(data, 'Due Date')
-    @due = DateTime.parse(date['start'])
+    date   = extract_date(data, 'Due Date')
+    @start = DateTime.parse(date['start'])
+    @end   = date['end']
+    @due   = @start
+  end
+
+  def set_end_date(hour_interval=1)
+    unless @end.nil?
+      @end = DateTime.parse(@end)
+    else
+      @end = DateTime.new(
+        @start.year,
+        @start.mon,
+        @start.day,
+        @start.hour + hour_interval,
+        @start.min,
+        @start.sec,
+        @start.offset
+      )
+    end
   end
 
   def has_event?
@@ -26,11 +45,39 @@ class Task
     !@task_id.empty?
   end
 
-  def to_google
+  def to_google_task
     Google::Apis::TasksV1::Task.new(
       title: @name,
       due: @due.rfc3339
       # TODO: add timezone
+    )
+  end
+
+  def to_google_event
+    Google::Apis::CalendarV3::Event.new(
+      summary: @name,
+      start: self.date_time(@start),
+      end: self.date_time(@end),
+      reminders: self.default_reminder,
+    )
+  end
+
+  def self.date_time(time)
+    Google::Apis::CalendarV3::EventDateTime.new(
+      date_time: time.iso8601,
+      time_zone: 'America/New_York'
+    )
+  end
+
+  def self.default_reminder
+    Google::Apis::CalendarV3::Event::Reminders.new(
+      use_default: false,
+      overrides: [
+        Google::Apis::CalendarV3::EventReminder.new(
+          reminder_method: 'popup',
+          minutes: 10
+        )
+      ]
     )
   end
 end

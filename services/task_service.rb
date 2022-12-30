@@ -12,7 +12,7 @@ class TaskService < GoogleService
   end
 
   def create(task)
-    response = @service.insert_task(TASKLIST_ID, task.to_google)
+    response = @service.insert_task(TASKLIST_ID, task.to_google_task)
     # logger.info "Task created: #{response.self_link}"
     response.id
   rescue StandardError => e
@@ -23,17 +23,17 @@ class TaskService < GoogleService
     current         = @service.get_task(TASKLIST_ID, task.task_id)
     current.due     = task.due.rfc3339
     current.deleted = false # Deleted tasks are "soft deleted". This will undelete it.
-  
+
     @service.update_task(TASKLIST_ID, task.task_id, current)
-  
+
     # logger.info "Task updated"
     :ok
   rescue StandardError => e
     # logger.fatal e
   end
 
-  def delete(id)
-    response = @service.delete_task(TASKLIST_ID, id)
+  def delete(task)
+    response = @service.delete_task(TASKLIST_ID, task.task_id)
     # logger.info "Task deleted"
   rescue StandardError => e
     # logger.fatal e

@@ -20,8 +20,8 @@ class NotionService
     execute "databases/#{DATABASE_ID}/query", create_filter(date)
   end
 
-  def update_task(id, property, value='')
-    execute "pages/#{id}", create_property_values(property, value)
+  def update_task(task, property, value='')
+    execute "pages/#{task.id}", create_property_values(property, value)
   end
 
   private
