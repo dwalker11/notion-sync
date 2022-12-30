@@ -3,6 +3,7 @@ require "googleauth/stores/file_token_store"
 
 
 CREDENTIALS_SECRET_PATH = '/secrets/project/PROJECT_CREDENTIALS'
+TOKEN_SECRET_PATH = '/secrets/google/GOOGLE_TOKEN'
 TOKEN_PATH = '/tmp/tokens.yaml'
 
 class GoogleService
