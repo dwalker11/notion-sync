@@ -1,6 +1,5 @@
 require "google/apis/calendar_v3"
 require_relative "./google_service"
-require_relative "../models/task"
 
 
 CALENDAR_ID = 'primary'
@@ -12,6 +11,12 @@ class EventService < GoogleService
     @service.authorization = authorize [Google::Apis::CalendarV3::AUTH_CALENDAR]
   end
 
+  def fetch(task)
+    @service.get_event(CALENDAR_ID, task.event_id)
+  rescue StandardError => e
+    # logger.fatal e
+  end
+
   def create(task)
     response = @service.insert_event(CALENDAR_ID, task.to_google_event)
     # logger.info "Event created: #{response.html_link}"
@@ -20,14 +25,8 @@ class EventService < GoogleService
     # logger.fatal e
   end
 
-  def update(task)
-    current        = @service.get_event(CALENDAR_ID, task.event_id)
-    current.start  = Task::date_time(task.start)
-    current.end    = Task::date_time(task.end)
-    current.status = "confirmed" # Deleted events are "soft deleted". This will undelete it.
-
-    @service.update_event(CALENDAR_ID, task.event_id, current)
-  
+  def update(task, updated_event)
+    @service.update_event(CALENDAR_ID, task.event_id, updated_event)
     # logger.info "Event updated"
     :ok
   rescue StandardError => e

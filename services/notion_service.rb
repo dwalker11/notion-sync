@@ -2,6 +2,7 @@ require "date"
 require "faraday"
 require "json"
 
+
 DATABASE_ID = '3f29885b390e40c4a3832557f09bfc10'
 
 NOTION_TASK_PROPERTIES = {
@@ -17,11 +18,15 @@ DEFAULT_HEADERS = {
 
 class NotionService
   def fetch_tasks(date=DateTime.now)
-    execute "databases/#{DATABASE_ID}/query", create_filter(date)
+    post "databases/#{DATABASE_ID}/query", create_filter(date)
   end
 
-  def update_task(task, property, value='')
-    execute "pages/#{task.id}", create_property_values(property, value)
+  def update_value(task, property, value='')
+    patch "pages/#{task.id}", create_property_values(property, value)
+  end
+
+  def update_selection(task, property, value='')
+    patch "pages/#{task.id}", update_select_value(property, value)
   end
 
   private
@@ -51,9 +56,29 @@ class NotionService
     }
     JSON.generate({ properties: data })
   end
+  
+  def update_select_value(property, value)
+    data = {}
+    data[property] = {
+      select: {
+        name: value
+      }
+    }
+    JSON.generate({ properties: data })
+  end
 
-  def execute(path, payload)
+  def post(path, payload)
     response = Faraday.post(
+      "https://api.notion.com/v1/#{path}",
+      payload,
+      DEFAULT_HEADERS
+    )
+    data = JSON.parse(response.body)
+    data['results']
+  end
+
+  def patch(path, payload)
+    response = Faraday.patch(
       "https://api.notion.com/v1/#{path}",
       payload,
       DEFAULT_HEADERS
