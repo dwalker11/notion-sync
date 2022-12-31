@@ -7,11 +7,12 @@ require_relative "./notion_helpers"
 class Task
   include NotionHelpers
 
-  attr_reader :id, :due, :start, :end, :event_id, :task_id
+  attr_reader :id, :due, :start, :end, :status, :event_id, :task_id
 
   def initialize(data)
     @id       = extract_id(data)
     @name     = extract_title(data)
+    @status   = extract_status(data)
     @event_id = extract_g_event_id(data)
     @task_id  = extract_g_task_id(data)
 
@@ -19,6 +20,8 @@ class Task
     @start = DateTime.parse(date['start'])
     @end   = date['end']
     @due   = @start
+
+    @start.new_offset '-04:00'
   end
 
   def set_end_date(hour_interval=1)
@@ -35,6 +38,8 @@ class Task
         @start.offset
       )
     end
+
+    @end.new_offset '-04:00'
   end
 
   def has_event?
@@ -49,7 +54,6 @@ class Task
     Google::Apis::TasksV1::Task.new(
       title: @name,
       due: @due.rfc3339
-      # TODO: add timezone
     )
   end
 
