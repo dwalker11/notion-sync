@@ -7,7 +7,7 @@ get '/' do
   'Hello world!'
 end
 
-post '/one' do
+post '/tasks/sync' do
   notion = NotionService.new
 
   # logger.info 'Fetching tasks from Notion'
@@ -31,7 +31,7 @@ post '/one' do
   :ok
 end
 
-post '/two' do
+post '/tasks/clear' do
   notion = NotionService.new
 
   # logger.info 'Fetching tasks from Notion'
