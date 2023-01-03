@@ -1,22 +1,28 @@
 require "date"
 require "faraday"
 require "json"
+require "google/cloud/secret_manager"
 
+
+PROJECT_ID  = '781899185754'
 
 DATABASE_ID = '3f29885b390e40c4a3832557f09bfc10'
 
 NOTION_TASK_PROPERTIES = {
+  task: 'G Task Id',
   event: 'G Event Id',
-  task: 'G Task Id'
 }
 
-DEFAULT_HEADERS = {
-  Authorization: "Bearer #{ENV['NOTION_TOKEN']}",
-  'Content-Type': 'application/json',
-  'Notion-Version': '2021-08-16'
-}.freeze
-
 class NotionService
+  def initialize
+    client    = Google::Cloud::SecretManager.secret_manager_service
+    secret_id = "projects/#{PROJECT_ID}/secrets/NOTION_TOKEN/versions/latest"
+    request   = Google::Cloud::SecretManager::V1::AccessSecretVersionRequest.new name: secret_id
+    response  = client.access_secret_version request
+
+    @notion_secret = response.payload.data
+  end
+
   def fetch_tasks(date=DateTime.now)
     post "databases/#{DATABASE_ID}/query", create_filter(date)
   end
@@ -67,11 +73,19 @@ class NotionService
     JSON.generate({ properties: data })
   end
 
+  def default_headers
+    {
+      'Authorization': "Bearer #{@notion_secret}",
+      'Content-Type': 'application/json',
+      'Notion-Version': '2021-08-16'
+    }
+  end
+
   def post(path, payload)
     response = Faraday.post(
       "https://api.notion.com/v1/#{path}",
       payload,
-      DEFAULT_HEADERS
+      default_headers
     )
     data = JSON.parse(response.body)
     data['results']
@@ -81,7 +95,7 @@ class NotionService
     response = Faraday.patch(
       "https://api.notion.com/v1/#{path}",
       payload,
-      DEFAULT_HEADERS
+      default_headers
     )
     data = JSON.parse(response.body)
     data['results']
