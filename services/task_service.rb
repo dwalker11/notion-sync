@@ -6,6 +6,8 @@ TASKLIST_ID = 'MDM3NDgxNTAyNTY5NDA3MzY0MTc6MDow'
 
 class TaskService < GoogleService
   def initialize
+    super
+
     @service = Google::Apis::TasksV1::TasksService.new
     @service.client_options.application_name = 'TASKS_APPLICATION'
     @service.authorization = authorize [Google::Apis::TasksV1::AUTH_TASKS]

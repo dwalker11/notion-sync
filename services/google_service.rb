@@ -16,16 +16,7 @@ APP_SECRETS = {
 
 class GoogleService
   def initialize
-    client = Google::Cloud::SecretManager.secret_manager_service
-
-    APP_SECRETS.each do |token, path|
-      secret_id = "projects/#{PROJECT_ID}/secrets/#{token}/versions/latest"
-      request   = Google::Cloud::SecretManager::V1::AccessSecretVersionRequest.new name: secret_id
-      response  = client.access_secret_version request
-      value     = response.payload.data
-
-      prepare_api_token value, path
-    end
+    prepare_api_tokens
   end
 
   def authorize(scope)
@@ -38,7 +29,16 @@ class GoogleService
 
   private
 
-  def prepare_api_token(token_value, token_path)
-    IO.write token_value, token_path # Copy API tokens to a writeable location
+  def prepare_api_tokens
+    client = Google::Cloud::SecretManager.secret_manager_service
+
+    APP_SECRETS.each do |name, path|
+      secret_id = "projects/#{PROJECT_ID}/secrets/#{name}/versions/latest"
+      request   = Google::Cloud::SecretManager::V1::AccessSecretVersionRequest.new name: secret_id
+      response  = client.access_secret_version request
+      token     = response.payload.data
+
+      IO.write path, token # Copy API tokens to a writeable location
+    end
   end
 end

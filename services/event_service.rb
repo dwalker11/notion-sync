@@ -6,6 +6,8 @@ CALENDAR_ID = 'primary'
 
 class EventService < GoogleService
   def initialize
+    super
+
     @service = Google::Apis::CalendarV3::CalendarService.new
     @service.client_options.application_name = 'CALENDAR_APPLICATION'
     @service.authorization = authorize [Google::Apis::CalendarV3::AUTH_CALENDAR]
