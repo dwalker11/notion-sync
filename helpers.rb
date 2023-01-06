@@ -6,7 +6,7 @@ require "./services/task_service"
 
 def process_events(items)
   if items.nil?
-    # logger.warn 'There Are No Tasks To Upload To Google Calendar'
+    logger.warn 'There Are No Tasks To Upload To Google Calendar'
     return
   end
 
@@ -40,7 +40,7 @@ end
 
 def process_tasks(items)
   if items.nil?
-    # logger.warn 'There Are No Tasks To Upload To Google Tasks'
+    logger.warn 'There Are No Tasks To Upload To Google Tasks'
     return
   end
 
@@ -71,7 +71,7 @@ end
 
 def process_todays_tasks(items)
   if items.nil?
-    # logger.warn 'There Are No Tasks To Upload To Google Tasks'
+    logger.warn 'There Are No Tasks To Clear'
     return
   end
 
