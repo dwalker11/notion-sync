@@ -15,30 +15,19 @@ class TaskService < GoogleService
 
   def fetch(task)
     @service.get_task(TASKLIST_ID, task.task_id)
-  rescue StandardError => e
-    # logger.fatal e
   end
 
   def create(task)
     response = @service.insert_task(TASKLIST_ID, task.to_google_task)
-    # logger.info "Task created: #{response.self_link}"
     response.id
-  rescue StandardError => e
-    # logger.fatal e
   end
 
   def update(task, updated_task)
     @service.update_task(TASKLIST_ID, task.task_id, updated_task)
-    # logger.info "Task updated"
     :ok
-  rescue StandardError => e
-    # logger.fatal e
   end
 
   def delete(task)
     response = @service.delete_task(TASKLIST_ID, task.task_id)
-    # logger.info "Task deleted"
-  rescue StandardError => e
-    # logger.fatal e
   end
 end
