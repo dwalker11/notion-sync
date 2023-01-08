@@ -2,99 +2,103 @@ require "./models/task"
 require "./services/event_service"
 require "./services/notion_service"
 require "./services/task_service"
+require "google/cloud/error_reporting"
 
 
-def process_events(items)
-  if items.nil?
-    logger.warn 'There Are No Tasks To Upload To Google Calendar'
-    return
-  end
+def process_events(event_task)
+  task = Task.new event_task
 
-  notion          = NotionService.new
-  google_calendar = EventService.new
-  google_tasks    = TaskService.new
-
-  items.each do |item|
-    task = Task.new(item)
-
-    task.set_end_date
-
-    if task.has_task?
-      google_tasks.delete task
-      notion.update_value task, 'G Task Id'
-    end
-
-    if task.has_event?
-      event        = google_calendar.fetch task
-      event.start  = Task::date_time(task.start)
-      event.end    = Task::date_time(task.end)
-      event.status = "confirmed" # Deleted events are "soft deleted". This will undelete it.
-
-      google_calendar.update task, event
-    else
-      id = google_calendar.create task
-      notion.update_value task, 'G Event Id', id
-    end
-  end
-end
-
-def process_tasks(items)
-  if items.nil?
-    logger.warn 'There Are No Tasks To Upload To Google Tasks'
-    return
-  end
+  logger.info "Processing task #{task.id}"
 
   notion          = NotionService.new
   google_calendar = EventService.new
   google_tasks    = TaskService.new
 
-  items.each do |item|
-    task = Task.new(item)
+  task.set_end_date
 
-    if task.has_event?
-      google_calendar.delete task
-      notion.update_value task, 'G Event Id'
-    end
-
-    if task.has_task?
-      g_task         = google_tasks.fetch task
-      g_task.due     = task.due.rfc3339
-      g_task.deleted = false # Deleted tasks are "soft deleted". This will undelete it.
-
-      google_tasks.update task, g_task
-    else
-      id = google_tasks.create task
-      notion.update_value task, 'G Task Id', id
-    end
+  if task.has_task?
+    logger.info "Removing Google tasks for task #{task.id}"
+    google_tasks.delete task
+    notion.update_value task, 'G Task Id'
   end
+
+  if task.has_event?
+    event        = google_calendar.fetch task
+    event.start  = Task::date_time(task.start)
+    event.end    = Task::date_time(task.end)
+    event.status = "confirmed" # Deleted events are "soft deleted". This will undelete it.
+
+    logger.info "Updating event #{task.id} on Google Calendar"
+    google_calendar.update task, event
+  else
+    logger.info "Uploading event #{task.id} to Google Calendar"
+    id = google_calendar.create task
+    notion.update_value task, 'G Event Id', id
+  end
+rescue StandardError => e
+  logger.error e
+  Google::Cloud::ErrorReporting.report e
 end
 
-def process_todays_tasks(items)
-  if items.nil?
-    logger.warn 'There Are No Tasks To Clear'
-    return
+def process_tasks(base_task)
+  task = Task.new base_task
+
+  logger.info "Processing task #{task.id}"
+
+  notion          = NotionService.new
+  google_calendar = EventService.new
+  google_tasks    = TaskService.new
+
+  if task.has_event?
+    logger.info "Removing Google event for task #{task.id}"
+    google_calendar.delete task
+    notion.update_value task, 'G Event Id'
   end
+
+  if task.has_task?
+    g_task         = google_tasks.fetch task
+    g_task.due     = task.due.rfc3339
+    g_task.deleted = false # Deleted tasks are "soft deleted". This will undelete it.
+
+    logger.info "Updating task #{task.id} on Google Tasks"
+    google_tasks.update task, g_task
+  else
+    logger.info "Uploading task #{task.id} to Google Tasks"
+    id = google_tasks.create task
+    notion.update_value task, 'G Task Id', id
+  end
+rescue StandardError => e
+  logger.error e
+  Google::Cloud::ErrorReporting.report e
+end
+
+def process_todays_tasks(base_task)
+  task = Task.new base_task
+
+  logger.info "Processing task #{task.id}"
 
   notion       = NotionService.new
   google_tasks = TaskService.new
 
-  items.each do |item|
-    task             = Task.new item
-    task_completed   = task.status.match?(/complete/i)
-    g_task           = google_tasks.fetch task
-    g_task_completed = g_task.status.match?(/complete/i)
+  task_completed   = task.status.match?(/complete/i)
+  g_task           = google_tasks.fetch task
+  g_task_completed = g_task.status.match?(/complete/i)
 
-    return unless task_completed || g_task_completed
+  return unless task_completed || g_task_completed
 
-    if !task_completed
-      notion.update_selection task, 'Status', 'Complete 🙌'
-    end
+  logger.info "Clearing tasks #{task.id}"
 
-    if !g_task_completed
-      g_task.status = 'completed'
-      google_tasks.update task, g_task
-    end
+  if !task_completed
+    notion.update_selection task, 'Status', 'Complete 🙌'
   end
+
+  if !g_task_completed
+    g_task.status = 'completed'
+    google_tasks.update task, g_task
+  end
+rescue StandardError => e
+  logger.error e
+  Google::Cloud::ErrorReporting.report e
 end
 
 def has_start_time(task)

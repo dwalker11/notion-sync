@@ -25,11 +25,14 @@ post '/tasks/sync' do
   logger.info 'Categorizing fetched tasks'
   grouped_tasks = tasks.group_by { |t| has_start_time(t) ? 'events' : 'tasks' }
 
-  logger.info 'Uploading tasks to Google Calendar'
-  process_events grouped_tasks['events']
+  events = grouped_tasks['events'] || []
+  tasks  = grouped_tasks['tasks'] || []
 
-  logger.info 'Uploading tasks to Google Tasks'
-  process_tasks grouped_tasks['tasks']
+  logger.info 'There Are No Tasks To Upload To Google Calendar' if events.empty?
+  events.each { |t| process_events t }
+
+  logger.info 'There Are No Tasks To Upload To Google Tasks' if tasks.empty?
+  tasks .each { |t| process_tasks t }
 
   logger.info 'Done!'
   :ok
@@ -49,8 +52,10 @@ post '/tasks/clear' do
   logger.info 'Filtering tasks'
   filtered_tasks = tasks.select { |t| has_task_id(t) }
 
-  logger.info 'Something'
-  process_todays_tasks filtered_tasks
+  filtered_tasks ||= []
+
+  logger.info 'There Are No Tasks To Clear' if filtered_tasks.empty?
+  filtered_tasks.each { |t| process_todays_tasks t }
 
   logger.info 'Done!'
   :ok
