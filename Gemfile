@@ -12,6 +12,8 @@ gem "google-cloud-secret_manager", "~> 1.2"
 
 gem "puma", "~> 6.0"
 
+gem "rspec", "~> 3.12"
+
 gem "sinatra", "~> 3.0"
 
 gem "stackdriver", "~> 0.21.1"
