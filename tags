@@ -1,0 +1,68 @@
+!_TAG_FILE_FORMAT	2	/extended format; --format=1 will not append ;" to lines/
+!_TAG_FILE_SORTED	1	/0=unsorted, 1=sorted, 2=foldcase/
+APP_SECRETS	services/google_service.rb	/^APP_SECRETS = {$/;"	C	class:
+CALENDAR_ID	services/event_service.rb	/^CALENDAR_ID = 'primary'$/;"	C	class:
+CREDENTIALS_PATH	services/google_service.rb	/^CREDENTIALS_PATH = '\/tmp\/credentials.json'$/;"	C	class:
+DATABASE_ID	services/notion_service.rb	/^DATABASE_ID = '3f29885b390e40c4a3832557f09bfc10'$/;"	C	class:
+EventService	services/event_service.rb	/^class EventService < GoogleService$/;"	c	inherits:GoogleService
+GoogleService	services/google_service.rb	/^class GoogleService$/;"	c
+NOTION_TASK_PROPERTIES	services/notion_service.rb	/^NOTION_TASK_PROPERTIES = {$/;"	C	class:
+NotionHelpers	models/notion_helpers.rb	/^module NotionHelpers$/;"	m
+NotionService	services/notion_service.rb	/^class NotionService$/;"	c
+PROJECT_ID	services/google_service.rb	/^PROJECT_ID = '781899185754'$/;"	C	class:
+PROJECT_ID	services/notion_service.rb	/^PROJECT_ID  = '781899185754'$/;"	C	class:
+TASKLIST_ID	services/task_service.rb	/^TASKLIST_ID = 'MDM3NDgxNTAyNTY5NDA3MzY0MTc6MDow'$/;"	C	class:
+TOKEN_PATH	services/google_service.rb	/^TOKEN_PATH = '\/tmp\/tokens.yaml'$/;"	C	class:
+Task	models/task.rb	/^class Task$/;"	c
+TaskService	services/task_service.rb	/^class TaskService < GoogleService$/;"	c	inherits:GoogleService
+authorize	services/google_service.rb	/^  def authorize(scope)$/;"	f	class:GoogleService
+create	services/event_service.rb	/^  def create(task)$/;"	f	class:EventService
+create	services/task_service.rb	/^  def create(task)$/;"	f	class:TaskService
+create_filter	services/notion_service.rb	/^  def create_filter(date)$/;"	f	class:NotionService
+create_property_values	services/notion_service.rb	/^  def create_property_values(property, value)$/;"	f	class:NotionService
+date_time	models/task.rb	/^  def self.date_time(time)$/;"	F	class:Task
+default_headers	services/notion_service.rb	/^  def default_headers$/;"	f	class:NotionService
+default_reminder	models/task.rb	/^  def self.default_reminder$/;"	F	class:Task
+delete	services/event_service.rb	/^  def delete(task)$/;"	f	class:EventService
+delete	services/task_service.rb	/^  def delete(task)$/;"	f	class:TaskService
+due	models/task.rb	/^  attr_reader :id, :due, :start, :end, :status, :event_id, :task_id$/;"	f	class:Task
+end	models/task.rb	/^  attr_reader :id, :due, :start, :end, :status, :event_id, :task_id$/;"	f	class:Task
+event_id	models/task.rb	/^  attr_reader :id, :due, :start, :end, :status, :event_id, :task_id$/;"	f	class:Task
+extract_date	models/notion_helpers.rb	/^  def extract_date(data, prop)$/;"	f	class:NotionHelpers
+extract_g_event_id	models/notion_helpers.rb	/^  def extract_g_event_id(data)$/;"	f	class:NotionHelpers
+extract_g_task_id	models/notion_helpers.rb	/^  def extract_g_task_id(data)$/;"	f	class:NotionHelpers
+extract_id	models/notion_helpers.rb	/^  def extract_id(data)$/;"	f	class:NotionHelpers
+extract_selection	models/notion_helpers.rb	/^  def extract_selection(data, prop)$/;"	f	class:NotionHelpers
+extract_status	models/notion_helpers.rb	/^  def extract_status(data)$/;"	f	class:NotionHelpers
+extract_text	models/notion_helpers.rb	/^  def extract_text(data, prop)$/;"	f	class:NotionHelpers
+extract_title	models/notion_helpers.rb	/^  def extract_title(data, prop='Name')$/;"	f	class:NotionHelpers
+fetch	services/event_service.rb	/^  def fetch(task)$/;"	f	class:EventService
+fetch	services/task_service.rb	/^  def fetch(task)$/;"	f	class:TaskService
+fetch_tasks	services/notion_service.rb	/^  def fetch_tasks(date=DateTime.now)$/;"	f	class:NotionService
+has_event?	models/task.rb	/^  def has_event?$/;"	f	class:Task
+has_start_time	helpers.rb	/^def has_start_time(task)$/;"	f	class:Object
+has_task?	models/task.rb	/^  def has_task?$/;"	f	class:Task
+has_task_id	helpers.rb	/^def has_task_id(task)$/;"	f	class:Object
+id	models/task.rb	/^  attr_reader :id, :due, :start, :end, :status, :event_id, :task_id$/;"	f	class:Task
+initialize	models/task.rb	/^  def initialize(data)$/;"	f	class:Task
+initialize	services/event_service.rb	/^  def initialize$/;"	f	class:EventService
+initialize	services/google_service.rb	/^  def initialize$/;"	f	class:GoogleService
+initialize	services/notion_service.rb	/^  def initialize$/;"	f	class:NotionService
+initialize	services/task_service.rb	/^  def initialize$/;"	f	class:TaskService
+patch	services/notion_service.rb	/^  def patch(path, payload)$/;"	f	class:NotionService
+post	services/notion_service.rb	/^  def post(path, payload)$/;"	f	class:NotionService
+prepare_api_tokens	services/google_service.rb	/^  def prepare_api_tokens$/;"	f	class:GoogleService
+process_events	helpers.rb	/^def process_events(event_task)$/;"	f	class:Object
+process_tasks	helpers.rb	/^def process_tasks(base_task)$/;"	f	class:Object
+process_todays_tasks	helpers.rb	/^def process_todays_tasks(base_task)$/;"	f	class:Object
+set_end_date	models/task.rb	/^  def set_end_date(hour_interval=1)$/;"	f	class:Task
+start	models/task.rb	/^  attr_reader :id, :due, :start, :end, :status, :event_id, :task_id$/;"	f	class:Task
+status	models/task.rb	/^  attr_reader :id, :due, :start, :end, :status, :event_id, :task_id$/;"	f	class:Task
+task_id	models/task.rb	/^  attr_reader :id, :due, :start, :end, :status, :event_id, :task_id$/;"	f	class:Task
+to_google_event	models/task.rb	/^  def to_google_event$/;"	f	class:Task
+to_google_task	models/task.rb	/^  def to_google_task$/;"	f	class:Task
+update	services/event_service.rb	/^  def update(task, updated_event)$/;"	f	class:EventService
+update	services/task_service.rb	/^  def update(task, updated_task)$/;"	f	class:TaskService
+update_select_value	services/notion_service.rb	/^  def update_select_value(property, value)$/;"	f	class:NotionService
+update_selection	services/notion_service.rb	/^  def update_selection(task, property, value='')$/;"	f	class:NotionService
+update_value	services/notion_service.rb	/^  def update_value(task, property, value='')$/;"	f	class:NotionService
