@@ -15,6 +15,9 @@ class EventService < GoogleService
 
   def fetch(task)
     @service.get_event(CALENDAR_ID, task.event_id)
+  rescue StandardError => e
+    logger.error e
+    nil
   end
 
   def create(task)
@@ -29,5 +32,7 @@ class EventService < GoogleService
 
   def delete(task)
     response = @service.delete_event(CALENDAR_ID, task.event_id)
+  rescue StandardError => e
+    logger.error e
   end
 end

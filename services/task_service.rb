@@ -15,6 +15,9 @@ class TaskService < GoogleService
 
   def fetch(task)
     @service.get_task(TASKLIST_ID, task.task_id)
+  rescue StandardError => e
+    logger.error e
+    nil
   end
 
   def create(task)
@@ -29,5 +32,7 @@ class TaskService < GoogleService
 
   def delete(task)
     response = @service.delete_task(TASKLIST_ID, task.task_id)
+  rescue StandardError => e
+    logger.error e
   end
 end

@@ -22,18 +22,18 @@ def process_events(event_task)
     notion.update_value task, 'G Task Id'
   end
 
-  if task.has_event?
-    event        = google_calendar.fetch task
-    event.start  = Task::date_time(task.start)
-    event.end    = Task::date_time(task.end)
-    event.status = "confirmed" # Deleted events are "soft deleted". This will undelete it.
+  event = google_calendar.fetch(task) if task.has_event?
 
-    logger.info "Updating event #{task.id} on Google Calendar"
-    google_calendar.update task, event
-  else
+  if event.nil?
     logger.info "Uploading event #{task.id} to Google Calendar"
     id = google_calendar.create task
     notion.update_value task, 'G Event Id', id
+  else
+    logger.info "Updating event #{task.id} on Google Calendar"
+    event.start  = Task::date_time(task.start)
+    event.end    = Task::date_time(task.end)
+    event.status = "confirmed" # Deleted events are "soft deleted". This will undelete it.
+    google_calendar.update task, event
   end
 rescue StandardError => e
   logger.error e
@@ -55,17 +55,17 @@ def process_tasks(base_task)
     notion.update_value task, 'G Event Id'
   end
 
-  if task.has_task?
-    g_task         = google_tasks.fetch task
-    g_task.due     = task.due.rfc3339
-    g_task.deleted = false # Deleted tasks are "soft deleted". This will undelete it.
+  g_task = google_tasks.fetch(task) if task.has_task?
 
-    logger.info "Updating task #{task.id} on Google Tasks"
-    google_tasks.update task, g_task
-  else
+  if g_task.nil?
     logger.info "Uploading task #{task.id} to Google Tasks"
     id = google_tasks.create task
     notion.update_value task, 'G Task Id', id
+  else
+    logger.info "Updating task #{task.id} on Google Tasks"
+    g_task.due     = task.due.rfc3339
+    g_task.deleted = false # Deleted tasks are "soft deleted". This will undelete it.
+    google_tasks.update task, g_task
   end
 rescue StandardError => e
   logger.error e
