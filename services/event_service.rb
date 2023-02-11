@@ -1,4 +1,5 @@
 require "google/apis/calendar_v3"
+require "google/cloud/logging"
 require_relative "./google_service"
 
 
@@ -14,7 +15,7 @@ class EventService < GoogleService
   end
 
   def fetch(task)
-    @service.get_event(CALENDAR_ID, task.event_id)
+    @service.get_event CALENDAR_ID, task.event_id
   rescue StandardError => e
     logger.error e
     nil
@@ -26,7 +27,7 @@ class EventService < GoogleService
   end
 
   def update(task, updated_event)
-    @service.update_event(CALENDAR_ID, task.event_id, updated_event)
+    @service.update_event CALENDAR_ID, task.event_id, updated_event
     :ok
   end
 

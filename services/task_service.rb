@@ -1,4 +1,5 @@
 require "google/apis/tasks_v1"
+require "google/cloud/logging"
 require_relative "./google_service"
 
 
@@ -13,8 +14,16 @@ class TaskService < GoogleService
     @service.authorization = authorize [Google::Apis::TasksV1::AUTH_TASKS]
   end
 
+  def fetch_all
+    task_list = @service.list_tasks(TASKLIST_ID, show_completed: true)
+    task_list.items
+  rescue StandardError => e
+    logger.error e
+    []
+  end
+
   def fetch(task)
-    @service.get_task(TASKLIST_ID, task.task_id)
+    @service.get_task TASKLIST_ID, task.task_id
   rescue StandardError => e
     logger.error e
     nil
@@ -26,12 +35,12 @@ class TaskService < GoogleService
   end
 
   def update(task, updated_task)
-    @service.update_task(TASKLIST_ID, task.task_id, updated_task)
+    @service.update_task TASKLIST_ID, task.task_id, updated_task
     :ok
   end
 
   def delete(task)
-    response = @service.delete_task(TASKLIST_ID, task.task_id)
+    @service.delete_task TASKLIST_ID, task.task_id
   rescue StandardError => e
     logger.error e
   end

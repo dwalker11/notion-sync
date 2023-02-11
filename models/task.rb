@@ -7,7 +7,7 @@ require_relative "./notion_helpers"
 class Task
   include NotionHelpers
 
-  attr_reader :id, :due, :start, :end, :status, :event_id, :task_id
+  attr_reader :id, :name, :due, :start, :end, :status, :event_id, :task_id
 
   def initialize(data)
     @id       = extract_id(data)
@@ -16,12 +16,15 @@ class Task
     @event_id = extract_g_event_id(data)
     @task_id  = extract_g_task_id(data)
 
-    date   = extract_date(data, 'Due Date')
-    @start = DateTime.parse(date['start'])
-    @end   = date['end']
-    @due   = @start
+    date = extract_date(data, 'Due Date')
 
-    @start.new_offset '-04:00'
+    if !date.nil?
+      @start = DateTime.parse(date['start'])
+      @end   = date['end']
+      @due   = @start
+
+      @start.new_offset '-04:00'
+    end
   end
 
   def set_end_date(hour_interval=1)
@@ -67,6 +70,7 @@ class Task
   end
 
   def self.date_time(time)
+    time ||= DateTime.now
     Google::Apis::CalendarV3::EventDateTime.new(
       date_time: time.iso8601,
       time_zone: 'America/New_York'

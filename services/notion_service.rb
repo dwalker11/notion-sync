@@ -1,6 +1,7 @@
 require "date"
 require "faraday"
 require "json"
+require "google/cloud/logging"
 require "google/cloud/secret_manager"
 
 
@@ -17,14 +18,18 @@ class NotionService
   def initialize
     client    = Google::Cloud::SecretManager.secret_manager_service
     secret_id = "projects/#{PROJECT_ID}/secrets/NOTION_TOKEN/versions/latest"
-    request   = Google::Cloud::SecretManager::V1::AccessSecretVersionRequest.new name: secret_id
-    response  = client.access_secret_version request
+    request   = Google::Cloud::SecretManager::V1::AccessSecretVersionRequest.new(name: secret_id)
+    response  = client.access_secret_version(request)
 
     @notion_secret = response.payload.data
   end
 
-  def fetch_tasks(date=DateTime.now)
-    post "databases/#{DATABASE_ID}/query", create_filter(date)
+  def fetch_task(name)
+    post "databases/#{DATABASE_ID}/query", filter_by_name(name)
+  end
+
+  def fetch_scheduled_tasks(date: DateTime.now, show_completed: false)
+    post "databases/#{DATABASE_ID}/query", filter_scheduled_tasks(date, show_completed)
   end
 
   def update_value(task, property, value='')
@@ -37,14 +42,24 @@ class NotionService
 
   private
 
-  def create_filter(date)
+  def filter_by_name(name)
+    completed_filter = {
+      property: 'Name',
+      title: { equals: name }
+    }
+    JSON.generate({
+      filter: completed_filter
+    })
+  end
+
+  def filter_scheduled_tasks(date, show_completed)
     date_filter = {
       property: 'Due Date',
       date: { equals: date.strftime('%F') }
     }
     completed_filter = {
       property: 'Completed?',
-      checkbox: { does_not_equal: true }
+      checkbox: { equals: show_completed }
     }
     JSON.generate({
       filter: {
@@ -52,7 +67,7 @@ class NotionService
       }
     })
   end
-  
+
   def create_property_values(property, value)
     data = {}
     data[property] = {
@@ -62,7 +77,7 @@ class NotionService
     }
     JSON.generate({ properties: data })
   end
-  
+
   def update_select_value(property, value)
     data = {}
     data[property] = {

@@ -20,8 +20,8 @@ class GoogleService
   end
 
   def authorize(scope)
-    client_id   = Google::Auth::ClientId.from_file CREDENTIALS_PATH
-    token_store = Google::Auth::Stores::FileTokenStore.new file: TOKEN_PATH
+    client_id   = Google::Auth::ClientId.from_file(CREDENTIALS_PATH)
+    token_store = Google::Auth::Stores::FileTokenStore.new(file: TOKEN_PATH)
     authorizer  = Google::Auth::UserAuthorizer.new(client_id, scope, token_store)
 
     authorizer.get_credentials 'default'
@@ -34,8 +34,8 @@ class GoogleService
 
     APP_SECRETS.each do |name, path|
       secret_id = "projects/#{PROJECT_ID}/secrets/#{name}/versions/latest"
-      request   = Google::Cloud::SecretManager::V1::AccessSecretVersionRequest.new name: secret_id
-      response  = client.access_secret_version request
+      request   = Google::Cloud::SecretManager::V1::AccessSecretVersionRequest.new(name: secret_id)
+      response  = client.access_secret_version(request)
       token     = response.payload.data
 
       IO.write path, token # Copy API tokens to a writeable location
