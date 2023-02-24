@@ -5,13 +5,12 @@ require_relative "./google_service"
 
 TASKLIST_ID = 'MDM3NDgxNTAyNTY5NDA3MzY0MTc6MDow'
 
-class TaskService < GoogleService
+class TaskService
   def initialize
-    super
-
+    g_service = GoogleService.instance
     @service = Google::Apis::TasksV1::TasksService.new
     @service.client_options.application_name = 'TASKS_APPLICATION'
-    @service.authorization = authorize [Google::Apis::TasksV1::AUTH_TASKS]
+    @service.authorization = g_service.authorize([Google::Apis::TasksV1::AUTH_TASKS])
   end
 
   def fetch_all
