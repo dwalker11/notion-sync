@@ -11,14 +11,19 @@ use Google::Cloud::ErrorReporting::Middleware
 use Google::Cloud::Logging::Middleware
 
 get '/' do
-  'Hello world!'
+  erb :index
 end
 
 post '/tasks/sync' do
+  request.body.rewind  # in case someone already read it
+
+  data = JSON.parse request.body.read
+  task_date = DateTime.parse(data['date']) unless data['date'].nil?
+
   logger.info 'Fetching tasks from Notion'
 
   notion = NotionService.new
-  tasks  = notion.fetch_scheduled_tasks # TODO: pass in a date (optionally)
+  tasks  = notion.fetch_scheduled_tasks(date: task_date || DateTime.now)
 
   if tasks.empty?
     logger.warn 'There Are No Tasks To Sync.'

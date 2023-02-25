@@ -1,0 +1,79 @@
+<main class="container">
+  <hgroup>
+    <h2>GTD</h2>
+    <h3>Landing page for the GTD project</h3>
+  </hgroup>
+
+  <progress id="progress" style="visibility: hidden"></progress>
+
+  <label for="date"
+    >Select a Date
+    <input type="date" id="date" name="date" />
+  </label>
+
+  <div class="grid">
+    <button id="sync-btn">Sync Tasks</button>
+    <button id="clear-btn">Clear Tasks</button>
+  </div>
+</main>
+
+<script>
+  const progressBar = document.getElementById("progress")
+
+  function syncTasks(params) {
+    progressBar.style.visibility = "visible"
+
+    dateElement = document.getElementById("date")
+
+    let data = {}
+
+    if (dateElement.value) {
+      data = { date: dateElement.value }
+    }
+
+    const request = new Request("/tasks/sync", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    })
+
+    fetch(request)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Network response was not OK")
+        }
+        console.log("success")
+      })
+      .catch((error) => {
+        console.log("fail")
+      })
+      .finally(() => {
+        progressBar.style.visibility = "hidden"
+      })
+  }
+
+  function clearTasks(params) {
+    progressBar.style.visibility = "visible"
+
+    const request = new Request("/tasks/clear", { method: "POST" })
+
+    fetch(request)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Network response was not OK")
+        }
+        console.log("success")
+      })
+      .catch((error) => {
+        console.log("fail")
+      })
+      .finally(() => {
+        progressBar.style.visibility = "hidden"
+      })
+  }
+
+  document.getElementById("sync-btn").addEventListener("click", syncTasks)
+  document.getElementById("clear-btn").addEventListener("click", clearTasks)
+</script>
