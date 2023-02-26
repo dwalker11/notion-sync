@@ -63,9 +63,9 @@ class Task
   def to_google_event
     Google::Apis::CalendarV3::Event.new(
       summary: @name,
-      start: self.date_time(@start),
-      end: self.date_time(@end),
-      reminders: self.default_reminder,
+      start: self.class.date_time(@start),
+      end: self.class.date_time(@end),
+      reminders: self.class.default_reminder,
     )
   end
 
