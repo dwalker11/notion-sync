@@ -97,7 +97,7 @@ rescue StandardError => e
   :failed
 end
 
-def delete_google_task(task)
+def transform_google_task(task)
   logger.info "Deleting task '#{task.name}' from Google Tasks"
 
   tasks_service = TaskService.new
