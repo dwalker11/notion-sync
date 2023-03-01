@@ -15,6 +15,12 @@ module NotionHelpers
     ''
   end
 
+  def extract_status(data, prop='Status')
+    d = data['properties'][prop]['status']
+    return d['name'] unless d.empty?
+    ''
+  end
+
   def extract_selection(data, prop)
     d = data['properties'][prop]['select']
     return d['name'] unless d.empty?
@@ -23,10 +29,6 @@ module NotionHelpers
 
   def extract_date(data, prop)
     data['properties'][prop]['date']
-  end
-
-  def extract_status(data)
-    extract_selection(data, 'Status')
   end
 
   def extract_g_event_id(data)
