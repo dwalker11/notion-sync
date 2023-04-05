@@ -4,7 +4,12 @@
     <h3>Landing page for the GTD project</h3>
   </hgroup>
 
-  <progress id="progress" style="visibility: hidden"></progress>
+  <div id="status" style="visibility: hidden">
+    <span id="progress" aria-busy="true">Processing Request, please wait…</span>
+    <span class="hidden" id="error">Error: Request failed</span>
+    <span class="hidden" id="success">Success: Completed Request</span>
+    <br/><br/>
+  </div>
 
   <label for="date"
     >Select a Date
@@ -18,10 +23,8 @@
 </main>
 
 <script>
-  const progressBar = document.getElementById("progress")
-
   function syncTasks(params) {
-    progressBar.style.visibility = "visible"
+    show()
 
     dateElement = document.getElementById("date")
 
@@ -44,18 +47,20 @@
         if (!response.ok) {
           throw new Error("Network response was not OK")
         }
-        console.log("success")
+        toggleSuccess()
       })
       .catch((error) => {
-        console.log("fail")
+        toggleFailure()
       })
       .finally(() => {
-        progressBar.style.visibility = "hidden"
+        setTimeout(() => {
+          hide()
+        }, 2000);
       })
   }
 
   function clearTasks(params) {
-    progressBar.style.visibility = "visible"
+    show()
 
     const request = new Request("/tasks/clear", { method: "POST" })
 
@@ -64,14 +69,48 @@
         if (!response.ok) {
           throw new Error("Network response was not OK")
         }
-        console.log("success")
+        toggleSuccess()
       })
       .catch((error) => {
-        console.log("fail")
+        toggleFailure()
       })
       .finally(() => {
-        progressBar.style.visibility = "hidden"
+        setTimeout(() => {
+          hide()
+        }, 2000);
       })
+  }
+
+  const statusArea = document.getElementById("status")
+
+  function show() {
+    statusArea.style.visibility = "visible"
+  }
+
+  function hide() {
+    togglePending()
+    statusArea.style.visibility = "hidden"
+  }
+
+  function toggleSuccess() {
+    togglePending()
+    document.getElementById("success").classList.toggle("hidden")
+  }
+
+  function toggleFailure() {
+    togglePending()
+    document.getElementById("error").classList.toggle("hidden")
+  }
+
+  function togglePending() {
+    const progress = document.getElementById("progress").classList
+
+    if (progress.contains("hidden")) {
+      document.getElementById("error").classList.add("hidden")
+      document.getElementById("success").classList.add("hidden")
+    }
+
+    progress.toggle("hidden")
   }
 
   document.getElementById("sync-btn").addEventListener("click", syncTasks)

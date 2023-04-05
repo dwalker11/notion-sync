@@ -63,12 +63,12 @@ end
 post '/tasks/clear' do
   task_service = TaskService.new
   google_tasks = task_service.fetch_all.to_h { |t| [t.id, t] }
-  
+
   logger.info "Fetching Tasks From Google Tasks: #{google_tasks.size}"
 
   notion_service  = NotionService.new
   completed_tasks = notion_service.fetch_scheduled_tasks(show_completed: true)
-  
+
   logger.info "Fetching Today's Completed Tasks From Notion: #{completed_tasks.size}"
 
   # Notion -> Google
