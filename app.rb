@@ -17,10 +17,12 @@ end
 post '/tasks/sync' do
   request.body.rewind # in case someone already read it
 
-  task_date = DateTime.now
+  payload = request.body.read
 
-  unless request.body.read.empty?
-    data = JSON.parse(request.body.read)
+  if payload.empty? || payload == "{}"
+    task_date = DateTime.now
+  else
+    data = JSON.parse(payload)
     date = data['date']
     task_date = DateTime.parse(date) unless date.nil?
   end
