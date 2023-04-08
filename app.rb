@@ -2,13 +2,18 @@ require "./models/task"
 require "./services/notion_service"
 require "./services/task_service"
 require "./utils"
-require "google/cloud/error_reporting"
-require "google/cloud/logging"
 require "sinatra"
+require "stackdriver"
 
 
-use Google::Cloud::ErrorReporting::Middleware
+Google::Cloud.configure do |configcp|
+  gcp = GoogleService.instance
+  config.project_id = gcp.project_id
+  config.use_error_reporting = true
+end
+
 use Google::Cloud::Logging::Middleware
+use Google::Cloud::ErrorReporting::Middleware
 
 get '/' do
   erb :index
