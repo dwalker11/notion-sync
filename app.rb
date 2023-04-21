@@ -1,12 +1,12 @@
-require "./models/task"
-require "./services/notion_service"
-require "./services/task_service"
-require "./utils"
 require "sinatra"
 require "stackdriver"
+require "./models/task"
+require "./services/google_tasks"
+require "./services/notion_tasks"
+require "./utils"
 
 
-Google::Cloud.configure do |configcp|
+Google::Cloud.configure do |config|
   gcp = GoogleService.instance
   config.project_id = gcp.project_id
   config.use_error_reporting = true
@@ -34,7 +34,7 @@ post '/tasks/sync' do
 
   logger.info 'Fetching tasks from Notion'
 
-  notion = NotionService.new
+  notion = NotionTasks.new
   tasks  = notion.fetch_scheduled_tasks(date: task_date)
 
   if tasks.empty?
@@ -66,12 +66,12 @@ post '/tasks/sync' do
 end
 
 post '/tasks/clear' do
-  task_service = TaskService.new
+  task_service = GoogleTasks.new
   google_tasks = task_service.fetch_all.to_h { |t| [t.id, t] }
 
   logger.info "Fetching Tasks From Google Tasks: #{google_tasks.size}"
 
-  notion_service  = NotionService.new
+  notion_service  = NotionTasks.new
   completed_tasks = notion_service.fetch_scheduled_tasks(show_completed: true)
 
   logger.info "Fetching Today's Completed Tasks From Notion: #{completed_tasks.size}"

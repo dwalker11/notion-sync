@@ -1,5 +1,5 @@
 require "./models/task"
-require "./services/task_service"
+require "./services/google_tasks"
 
 
 data = {
@@ -40,12 +40,12 @@ data = {
           "href"=>nil}]}},
   "url"=>"https://www.notion.so/Add-registration-sticker-1bb85a0495db4b709ffc4c155a5f1163"}
 
-describe TaskService do
-  taskservice = TaskService.new
+describe GoogleTasks do
+  google_tasks = GoogleTasks.new
 
   describe '.fetch_all' do
     it 'should fetch all tasks from Google' do
-      tasks = taskservice.fetch_all
+      tasks = google_tasks.fetch_all
       # pp tasks
       expect(tasks).not_to be_empty
     end
@@ -54,7 +54,7 @@ describe TaskService do
   describe '.fetch' do
     it 'should be nil' do
       task = Task.new(data)
-      res = taskservice.fetch(task)
+      res = google_tasks.fetch(task)
       # pp res
       expect(res).to be_nil
     end

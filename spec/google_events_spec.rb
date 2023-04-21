@@ -1,5 +1,5 @@
 require "./models/task"
-require "./services/event_service"
+require "./services/google_events"
 
 
 data = {
@@ -40,11 +40,11 @@ data = {
           "href"=>nil}]}},
   "url"=>"https://www.notion.so/Add-registration-sticker-1bb85a0495db4b709ffc4c155a5f1163"}
 
-describe EventService do
+describe GoogleEvents do
   describe '.fetch' do
     it 'should be nil' do
       task = Task.new(data)
-      res = EventService.new.fetch(task)
+      res = GoogleEvents.new.fetch(task)
       # pp res
       expect(res).to be_nil
     end

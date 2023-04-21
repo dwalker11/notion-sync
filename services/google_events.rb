@@ -1,11 +1,10 @@
 require "google/apis/calendar_v3"
-require "google/cloud/logging"
 require_relative "./google_service"
 
 
 CALENDAR_ID = 'primary'
 
-class EventService
+class GoogleEvents
   def initialize
     g_service = GoogleService.instance
     @service = Google::Apis::CalendarV3::CalendarService.new
@@ -16,7 +15,6 @@ class EventService
   def fetch(task)
     @service.get_event CALENDAR_ID, task.event_id
   rescue StandardError => e
-    logger.error e
     nil
   end
 
@@ -33,6 +31,5 @@ class EventService
   def delete(task)
     response = @service.delete_event(CALENDAR_ID, task.event_id)
   rescue StandardError => e
-    logger.error e
   end
 end

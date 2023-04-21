@@ -1,17 +1,17 @@
-require "./models/task"
-require "./services/event_service"
-require "./services/notion_service"
-require "./services/task_service"
 require "google/cloud/error_reporting"
 require "google/cloud/logging"
+require "./models/task"
+require "./services/google_events"
+require "./services/google_tasks"
+require "./services/notion_tasks"
 
 
 def sync_events(task)
   logger.info "Processing task '#{task.name}'"
 
-  notion          = NotionService.new
-  google_calendar = EventService.new
-  google_tasks    = TaskService.new
+  notion          = NotionTasks.new
+  google_calendar = GoogleEvents.new
+  google_tasks    = GoogleTasks.new
 
   task.set_end_date
 
@@ -42,9 +42,9 @@ end
 def sync_tasks(task)
   logger.info "Processing task '#{task.name}'"
 
-  notion          = NotionService.new
-  google_calendar = EventService.new
-  google_tasks    = TaskService.new
+  notion          = NotionTasks.new
+  google_calendar = GoogleEvents.new
+  google_tasks    = GoogleTasks.new
 
   if task.has_event?
     logger.info "Removing Google event for task '#{task.name}'"
@@ -80,13 +80,13 @@ def sync_completed_tasks(task, g_task)
   logger.info "Clearing tasks '#{task.name}'"
 
   if !task_completed
-    notion_service = NotionService.new
+    notion_service = NotionTasks.new
     notion_service.update_selection task, 'Status', 'Complete 🙌'
   end
 
   if !g_task_completed
     g_task.status = 'completed'
-    tasks_service = TaskService.new
+    tasks_service = GoogleTasks.new
     tasks_service.update task, g_task
   end
 
@@ -100,13 +100,13 @@ end
 def transform_google_task(task)
   logger.info "Deleting task '#{task.name}' from Google Tasks"
 
-  tasks_service = TaskService.new
+  tasks_service = GoogleTasks.new
   tasks_service.delete task
 
   return :ok if task.status.match?(/complete/i)
 
-  event_service  = EventService.new
-  notion_service = NotionService.new
+  event_service  = GoogleEvents.new
+  notion_service = NotionTasks.new
 
   logger.info "Creating an event '#{task.name}' on Google Calendar"
 
