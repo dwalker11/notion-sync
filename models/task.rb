@@ -16,33 +16,7 @@ class Task
     @event_id = extract_g_event_id(data)
     @task_id  = extract_g_task_id(data)
 
-    date = extract_date(data, 'Due Date')
-
-    if !date.nil?
-      @start = DateTime.parse(date['start'])
-      @end   = date['end']
-      @due   = @start
-
-      @start.new_offset '-04:00'
-    end
-  end
-
-  def set_end_date(hour_interval=1)
-    unless @end.nil?
-      @end = DateTime.parse(@end)
-    else
-      @end = DateTime.new(
-        @start.year,
-        @start.mon,
-        @start.day,
-        @start.hour + hour_interval,
-        @start.min,
-        @start.sec,
-        @start.offset
-      )
-    end
-
-    @end.new_offset '-04:00'
+    set_date extract_date(data, 'Due Date')
   end
 
   def has_event?
@@ -51,6 +25,10 @@ class Task
 
   def has_task?
     !@task_id.empty?
+  end
+
+  def has_start_time?
+    @start.hour > 0
   end
 
   def to_google_task
@@ -70,7 +48,6 @@ class Task
   end
 
   def self.date_time(time)
-    time ||= DateTime.now
     Google::Apis::CalendarV3::EventDateTime.new(
       date_time: time.iso8601,
       time_zone: 'America/New_York'
@@ -86,6 +63,36 @@ class Task
           minutes: 10
         )
       ]
+    )
+  end
+
+  private
+
+  def set_date(date)
+    if date.nil?
+      @start = DateTime.now
+      @start.new_offset '-04:00'
+      set_end_date
+    elsif date['end'].nil?
+      @start = DateTime.parse(date['start'])
+      set_end_date
+    else
+      @start = DateTime.parse(date['start'])
+      @end   = DateTime.parse(date['end'])
+    end
+
+    @due = @start
+  end
+
+  def set_end_date(interval=1)
+    @end = DateTime.new(
+      @start.year,
+      @start.mon,
+      @start.day,
+      @start.hour + interval,
+      @start.min,
+      @start.sec,
+      @start.offset
     )
   end
 end

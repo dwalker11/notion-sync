@@ -15,15 +15,17 @@ class NotionTasks < NotionService
     post "databases/#{@database_id}/query", filter_by_name(name)
   end
 
-  def update_selection(task, property, value='')
-    patch "pages/#{task.id}", update_select_value(property, value)
-  end
-
-  def update_value(task, property, value='')
-    patch "pages/#{task.id}", create_property_values(property, value)
-  end
-
   private
+
+  def filter_by_name(name)
+    name_filter = {
+      property: 'Name',
+      title: { equals: name }
+    }
+    JSON.generate({
+      filter: name_filter
+    })
+  end
 
   def filter_scheduled_tasks(date, show_completed)
     date_filter = {

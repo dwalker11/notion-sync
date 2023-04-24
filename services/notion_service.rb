@@ -16,17 +16,15 @@ class NotionService
     @notion_secret = response.payload.data
   end
 
-  private
-
-  def filter_by_name(name)
-    name_filter = {
-      property: 'Name',
-      title: { equals: name }
-    }
-    JSON.generate({
-      filter: name_filter
-    })
+  def update_selection(task, property, value='')
+    patch "pages/#{task.id}", update_select_value(property, value)
   end
+
+  def update_value(item, property, value='')
+    patch "pages/#{item.id}", create_property_values(property, value)
+  end
+
+  private
 
   def create_property_values(property, value)
     data = {}

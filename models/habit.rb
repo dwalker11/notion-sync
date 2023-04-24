@@ -14,18 +14,15 @@ class Habit
     @active   = extract_active_status(data)
     @event_id = extract_g_event_id(data)
 
-    # date = extract_date(data, 'Due Date')
-    @start = DateTime.now
-
-    set_end_date
-    set_recurrance
+    set_time_range extract_date(data, 'Start Time')
+    set_recurrance_rule # extract_routine(data)
   end
 
   def active?
     @active
   end
 
-  def has_event_id?
+  def has_event?
     !@event_id.empty?
   end
 
@@ -34,13 +31,12 @@ class Habit
       summary: @name,
       start: self.class.date_time(@start),
       end: self.class.date_time(@end),
-      recurrence: ['RRULE:FREQ=DAILY'],
+      recurrence: @recurrence_rule,
       reminders: self.class.default_reminder,
     )
   end
 
   def self.date_time(time)
-    time ||= DateTime.now
     Google::Apis::CalendarV3::EventDateTime.new(
       date_time: time.iso8601,
       time_zone: 'America/New_York'
@@ -61,18 +57,33 @@ class Habit
 
   private
 
-  def set_end_date(hour_interval=1)
+  def set_time_range(date)
+    if date.nil?
+      @start = DateTime.now
+      @start.new_offset '-04:00'
+      set_end_date
+    elsif date['end'].nil?
+      @start = DateTime.parse(date['start'])
+      set_end_date
+    else
+      @start = DateTime.parse(date['start'])
+      @end   = DateTime.parse(date['end'])
+    end
+  end
+
+  def set_end_date(interval=1)
     @end = DateTime.new(
       @start.year,
       @start.mon,
       @start.day,
-      @start.hour + hour_interval,
+      @start.hour + interval,
       @start.min,
       @start.sec,
       @start.offset
     )
   end
 
-  def set_recurrance
+  def set_recurrance_rule
+    @recurrence_rule = ['RRULE:FREQ=DAILY']
   end
 end

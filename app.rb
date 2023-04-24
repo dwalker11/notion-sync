@@ -22,6 +22,43 @@ get '/' do
   erb :index
 end
 
+post '/habits/sync' do
+  notion_habits = NotionHabits.new
+  google_events = GoogleEvents.new
+
+  logger.info 'Fetching habits from Notion'
+
+  habits = notion_habits.fetch_all
+
+  if habits.empty?
+    logger.warn 'There Are No Habits To Sync.'
+    return
+  end
+
+  # events = google_events.fetch_all(Calendar::HABITS)
+
+  habits.each do |h|
+    habit = Habit.new(h)
+
+    should_create = habit.active? && !habit.has_event?
+    should_delete = !habit.active? && habit.has_event?
+
+    if should_create
+      logger.info "Adding an Event to Google Calendar"
+      id = google_events.create(habit, Calendar::HABITS)
+      notion_habits.update_value habit, 'G Event Id', id
+    elsif should_delete
+      logger.info "Deleting an Event in Google Calendar"
+      google_events.delete habit, Calendar::HABITS
+      notion_habits.update_value habit, 'G Event Id'
+    end
+  end
+
+  logger.info 'Done!'
+
+  :ok
+end
+
 post '/tasks/sync' do
   request.body.rewind # in case someone already read it
 
@@ -45,22 +82,16 @@ post '/tasks/sync' do
     return
   end
 
-  grouped_tasks = tasks.group_by { |t| has_start_time(t) ? 'events' : 'tasks' }
-  events        = grouped_tasks['events'] || []
-  tasks         = grouped_tasks['tasks'] || []
+  tasks.each do |t|
+    task = Task.new(t)
 
-  if events.empty?
-    logger.info 'There Are No Tasks To Upload To Google Calendar'
-  else
-    logger.info "Uploding #{events.size} Events To Google Calendar"
-    events.each { |t| sync_events Task.new(t) }
-  end
-
-  if tasks.empty?
-    logger.info 'There Are No Tasks To Upload To Google Tasks'
-  else
-    logger.info "Uploading #{tasks.size} Tasks To Google Tasks'"
-    tasks.each { |t| sync_tasks Task.new(t) }
+    if task.has_start_time?
+      logger.info "Adding an Event To Google Calendar"
+      sync_event task
+    else
+      logger.info "Adding a Task To Google Tasks'"
+      sync_task task
+    end
   end
 
   logger.info 'Done!'
@@ -90,7 +121,7 @@ post '/tasks/clear' do
 
     next if g_task.nil?
 
-    result = sync_completed_tasks(task, g_task)
+    result = sync_completed_task(task, g_task)
     google_tasks.delete(task.task_id) if result == :ok
   end
 
@@ -128,28 +159,9 @@ post '/tasks/clear' do
   :ok
 end
 
-post '/habits/sync' do
-  notion_habits = NotionHabits.new
-  google_events = GoogleEvents.new
-
-  # events = google_events.fetch_all(Calendar::HABITS)
-
-  notion_habits.fetch_all.each do |h|
-    habit = Habit.new(h)
-
-    should_create = habit.active? && !habit.has_event_id?
-    should_delete = !habit.active? && habit.has_event_id?
-
-    if should_create
-      id = google_events.create(habit, Calendar::HABITS)
-      notion_habits.update_value habit, 'G Event Id', id
-    elsif should_delete
-      google_events.delete habit, Calendar::HABITS
-      notion_habits.update_value habit, 'G Event Id'
-    end
-  end
-
-  logger.info 'Done!'
-
-  :ok
+# Move these functions notion_tasks file
+def has_task_id(task)
+  t = task['properties']['G Task Id']['rich_text']
+  return false if t.empty?
+  t[0]['text']['content'] 
 end

@@ -10,8 +10,4 @@ class NotionHabits < NotionService
   def fetch_all
     post "databases/#{@database_id}/query"
   end
-
-  def update_value(habit, property, value='')
-    patch "pages/#{habit.id}", create_property_values(property, value)
-  end
 end

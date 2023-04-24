@@ -6,14 +6,12 @@ require "./services/google_tasks"
 require "./services/notion_tasks"
 
 
-def sync_events(task)
+def sync_event(task)
   logger.info "Processing task '#{task.name}'"
 
   notion          = NotionTasks.new
   google_calendar = GoogleEvents.new
   google_tasks    = GoogleTasks.new
-
-  task.set_end_date
 
   if task.has_task?
     logger.info "Removing Google tasks for task '#{task.name}'"
@@ -39,7 +37,7 @@ rescue StandardError => e
   Google::Cloud::ErrorReporting.report e
 end
 
-def sync_tasks(task)
+def sync_task(task)
   logger.info "Processing task '#{task.name}'"
 
   notion          = NotionTasks.new
@@ -69,7 +67,7 @@ rescue StandardError => e
   Google::Cloud::ErrorReporting.report e
 end
 
-def sync_completed_tasks(task, g_task)
+def sync_completed_task(task, g_task)
   logger.info "Processing task '#{task.name}'"
 
   task_completed   = task.status.match?(/complete/i)
@@ -118,15 +116,4 @@ rescue StandardError => e
   logger.error e
   Google::Cloud::ErrorReporting.report e
   :failed
-end
-
-def has_start_time(task)
-  t = task['properties']['Due Date']['date']['start']
-  DateTime.parse(t).hour > 0
-end
-
-def has_task_id(task)
-  t = task['properties']['G Task Id']['rich_text']
-  return false if t.empty?
-  t[0]['text']['content']
 end
