@@ -31,6 +31,10 @@ module NotionHelpers
     data['properties'][prop]['date']
   end
 
+  def extract_active_status(data)
+    data['properties']['active?']['formula']['boolean']
+  end
+
   def extract_g_event_id(data)
     extract_text(data, 'G Event Id')
   end

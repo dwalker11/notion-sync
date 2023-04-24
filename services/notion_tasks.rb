@@ -1,23 +1,26 @@
 require_relative "./notion_service"
 
 
-DATABASE_ID = '3f29885b390e40c4a3832557f09bfc10'
-
 class NotionTasks < NotionService
-  def fetch_task(name)
-    post "databases/#{DATABASE_ID}/query", filter_by_name(name)
+  def initialize
+    super
+    @database_id = '3f29885b390e40c4a3832557f09bfc10'
   end
 
   def fetch_scheduled_tasks(date: DateTime.now, show_completed: false)
-    post "databases/#{DATABASE_ID}/query", filter_scheduled_tasks(date, show_completed)
+    post "databases/#{@database_id}/query", filter_scheduled_tasks(date, show_completed)
   end
 
-  def update_value(task, property, value='')
-    patch "pages/#{task.id}", create_property_values(property, value)
+  def fetch_task(name)
+    post "databases/#{@database_id}/query", filter_by_name(name)
   end
 
   def update_selection(task, property, value='')
     patch "pages/#{task.id}", update_select_value(property, value)
+  end
+
+  def update_value(task, property, value='')
+    patch "pages/#{task.id}", create_property_values(property, value)
   end
 
   private

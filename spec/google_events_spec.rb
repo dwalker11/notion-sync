@@ -41,13 +41,22 @@ data = {
   "url"=>"https://www.notion.so/Add-registration-sticker-1bb85a0495db4b709ffc4c155a5f1163"}
 
 describe GoogleEvents do
+  google_events = GoogleEvents.new
+
+  describe '.fetch_all' do
+    it 'should fetch all events' do
+      events = google_events.fetch_all
+      # pp events
+      expect(events).not_to be_empty 
+    end
+  end
+
   describe '.fetch' do
     it 'should be nil' do
-      task = Task.new(data)
-      res = GoogleEvents.new.fetch(task)
-      # pp res
-      expect(res).to be_nil
+      task  = Task.new(data)
+      event = google_events.fetch(task)
+      # pp event
+      expect(event).to be_nil
     end
   end
 end
-

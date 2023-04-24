@@ -1,7 +1,10 @@
 require "sinatra"
 require "stackdriver"
+require "./models/habit"
 require "./models/task"
+require "./services/google_events"
 require "./services/google_tasks"
+require "./services/notion_habits"
 require "./services/notion_tasks"
 require "./utils"
 
@@ -117,6 +120,32 @@ post '/tasks/clear' do
       task_service.delete task
     elsif !task.status.match?(/todo/i) && !task.due.nil? # Change task into an event
       transform_google_task task
+    end
+  end
+
+  logger.info 'Done!'
+
+  :ok
+end
+
+post '/habits/sync' do
+  notion_habits = NotionHabits.new
+  google_events = GoogleEvents.new
+
+  # events = google_events.fetch_all(Calendar::HABITS)
+
+  notion_habits.fetch_all.each do |h|
+    habit = Habit.new(h)
+
+    should_create = habit.active? && !habit.has_event_id?
+    should_delete = !habit.active? && habit.has_event_id?
+
+    if should_create
+      id = google_events.create(habit, Calendar::HABITS)
+      notion_habits.update_value habit, 'G Event Id', id
+    elsif should_delete
+      google_events.delete habit, Calendar::HABITS
+      notion_habits.update_value habit, 'G Event Id'
     end
   end
 
