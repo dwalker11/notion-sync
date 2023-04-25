@@ -31,6 +31,10 @@ class Task
     @start.hour > 0
   end
 
+  def same_day?
+    @start.to_date === @end.to_date
+  end
+
   def to_google_task
     Google::Apis::TasksV1::Task.new(
       title: @name,

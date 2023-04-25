@@ -85,7 +85,7 @@ post '/tasks/sync' do
   tasks.each do |t|
     task = Task.new(t)
 
-    if task.has_start_time?
+    if task.has_start_time? || !task.same_day?
       logger.info "Adding an Event To Google Calendar"
       sync_event task
     else
@@ -135,7 +135,7 @@ post '/tasks/clear' do
     next if data.nil?
     task = Task.new(data)
 
-    result = sync_completed_tasks(task, g_task)
+    result = sync_completed_task(task, g_task)
     google_tasks.delete(task.task_id) if result == :ok
   end
 
@@ -159,7 +159,7 @@ post '/tasks/clear' do
   :ok
 end
 
-# Move these functions notion_tasks file
+# Move this function notion_tasks file
 def has_task_id(task)
   t = task['properties']['G Task Id']['rich_text']
   return false if t.empty?

@@ -61,7 +61,7 @@ class NotionService
       default_headers
     )
     data = JSON.parse(response.body)
-    data['results']
+    data.fetch('results', [])
   end
 
   def patch(path, payload="")
@@ -71,6 +71,6 @@ class NotionService
       default_headers
     )
     data = JSON.parse(response.body)
-    data['results']
+    data.fetch('results', [])
   end
 end

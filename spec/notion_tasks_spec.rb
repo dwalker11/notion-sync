@@ -13,7 +13,7 @@ describe NotionTasks do
     end
 
     it 'should fetch a task' do
-      task = notion_tasks.fetch_task('Do taxes').first
+      task = notion_tasks.fetch_task('Get a haircut').first
       # pp task
       expect(task).not_to be_nil
     end
@@ -27,7 +27,7 @@ describe NotionTasks do
     end
 
     it "should fetch scheduled tasks for a specific date" do
-      date  = DateTime.parse("2023-02-27")
+      date  = DateTime.parse("2023-04-19")
       tasks = notion_tasks.fetch_scheduled_tasks(date: date)
       # pp tasks
       expect(tasks).not_to be_empty
