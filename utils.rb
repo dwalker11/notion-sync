@@ -117,3 +117,13 @@ rescue StandardError => e
   Google::Cloud::ErrorReporting.report e
   :failed
 end
+
+def extract_notion_id(blob)
+  data = YAML.load(blob) if blob.instance_of?(String)
+
+  if !data.respond_to?(:fetch)
+    return nil
+  end
+
+  data.fetch :notion_id, nil
+end
