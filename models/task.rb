@@ -1,6 +1,7 @@
 require "date"
 require "google/apis/tasks_v1"
 require "google/apis/calendar_v3"
+require "yaml"
 require_relative "./notion_helpers"
 
 
@@ -37,8 +38,9 @@ class Task
 
   def to_google_task
     Google::Apis::TasksV1::Task.new(
+      due: @due.rfc3339,
       title: @name,
-      due: @due.rfc3339
+      notes: encode_notion_id
     )
   end
 
@@ -48,6 +50,7 @@ class Task
       start: self.class.date_time(@start),
       end: self.class.date_time(@end),
       reminders: self.class.default_reminder,
+      description: encode_notion_id
     )
   end
 
@@ -98,5 +101,9 @@ class Task
       @start.sec,
       @start.offset
     )
+  end
+
+  def encode_notion_id
+    YAML.dump({ "notion_id": @id })
   end
 end

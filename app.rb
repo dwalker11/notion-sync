@@ -1,5 +1,6 @@
 require "sinatra"
 require "stackdriver"
+require "yaml"
 require "./models/habit"
 require "./models/task"
 require "./services/google_events"
@@ -35,6 +36,7 @@ post '/habits/sync' do
     return
   end
 
+  # Create a set to perform a check before sync
   # events = google_events.fetch_all(Calendar::HABITS)
 
   habits.each do |h|
@@ -100,6 +102,63 @@ post '/tasks/sync' do
 end
 
 post '/tasks/clear' do
+  google_service = GoogleTasks.new
+  notion_service = NotionTasks.new
+
+  logger.info "Fetching Tasks From Google"
+  google_tasks = google_service.fetch_all
+  google_tasks = google_tasks.to_h do |t|
+    id = extract_notion_id(t.notes)
+    id.nil? ? [nil, nil] : [id, t]
+  end
+
+  logger.info "Fetching Today's Tasks From Notion"
+  notion_tasks = notion_service.fetch_scheduled_tasks
+  notion_tasks = notion_tasks.to_h do |t|
+    task = Task.new(t)
+    [task.id, task]
+  end
+
+  google_tasks.each do |id, t|
+    next if id.nil?
+
+    task = notion_tasks.fetch(id, nil)
+    task = notion_service.fetch_task(t.title).first if task.nil?
+
+    if task.nil?
+      logger.warn "Cannot find task in notion: #{t.title}"
+      next
+    end
+
+    case
+    when t.status.match?(/complete/i)
+      logger.info "Syncing Google and Notion Tasks"
+      sync_completed_task task, t
+    when task.status.match?(/todo/i) && task.due.nil?
+      logger.info "Deleting deprioritized task: #{t.title}"
+      google_service.delete t
+    when !task.status.match?(/todo/i) && !task.due.nil?
+      logger.info "Changing task into an event"
+      transform_google_task t
+    end
+  end
+
+  notion_tasks.each do |id, t|
+    next unless t.has_task? && t.status.match?(/complete/i)
+    task = google_tasks.fetch(id, nil)
+
+    if !task.nil?
+      logger.info "Syncing Google and Notion Tasks"
+      sync_completed_task(t, task)
+    end
+  end
+
+  logger.info 'Done!'
+
+  :ok
+end
+
+post '/tasks/clear2' do
   task_service = GoogleTasks.new
   google_tasks = task_service.fetch_all.to_h { |t| [t.id, t] }
 
@@ -157,6 +216,16 @@ post '/tasks/clear' do
   logger.info 'Done!'
 
   :ok
+end
+
+def extract_notion_id(blob)
+  data = YAML.load(blob) if blob.instance_of?(String)
+
+  if !data.respond_to?(:fetch)
+    return nil
+  end
+
+  data.fetch :notion_id, nil
 end
 
 # Move this function notion_tasks file

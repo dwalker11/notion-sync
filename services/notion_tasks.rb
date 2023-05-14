@@ -7,8 +7,8 @@ class NotionTasks < NotionService
     @database_id = '3f29885b390e40c4a3832557f09bfc10'
   end
 
-  def fetch_scheduled_tasks(date: DateTime.now, show_completed: false)
-    post "databases/#{@database_id}/query", filter_scheduled_tasks(date, show_completed)
+  def fetch_scheduled_tasks(date: DateTime.now)
+    post "databases/#{@database_id}/query", filter_scheduled_tasks(date)
   end
 
   def fetch_task(name)
@@ -27,18 +27,18 @@ class NotionTasks < NotionService
     })
   end
 
-  def filter_scheduled_tasks(date, show_completed)
+  def filter_scheduled_tasks(date)
     date_filter = {
       property: 'Due Date',
       date: { equals: date.strftime('%F') }
     }
-    completed_filter = {
-      property: 'Completed?',
-      checkbox: { equals: show_completed }
-    }
+    # completed_filter = {
+      # property: 'Completed?',
+      # checkbox: { equals: show_completed }
+    # }
     JSON.generate({
       filter: {
-        'and': [ date_filter, completed_filter ]
+        'and': [ date_filter ]
       }
     })
   end
